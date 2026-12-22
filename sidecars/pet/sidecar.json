@@ -1,0 +1,21 @@
+{
+  "display_name": "月影 · 双子娘",
+  "description": "古风宋韵双子猫娘互动桌宠，随《月影 · 册页》日夜主题同步，通过官方 Hooks 实时感知对话与工具状态切换动画。",
+  "command": "node",
+  "args": ["main.mjs"],
+  "env": {
+    "NODE_USE_ENV_PROXY": "0"
+  },
+  "restart_policy": "always",
+  "has_web_ui": true,
+  "ui_config": {
+    "display_name": "月影双子娘",
+    "views": [
+      {
+        "path": "/",
+        "entrypoint": "SIDECAR_UI_ENTRYPOINT_AUX_PANE",
+        "title": "月影 · 双子娘"
+      }
+    ]
+  }
+}

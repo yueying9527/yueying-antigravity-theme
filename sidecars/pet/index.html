@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>月影 · 双子娘</title>
+<script src="/preload.js"></script>
+<style>
+:root {
+  --pet-paper: var(--background, #102b32);
+  --pet-card: var(--card, #15363f);
+  --pet-ink: var(--foreground, #fff1d9);
+  --pet-soft: var(--muted-foreground, #cec7b9);
+  --pet-mark: var(--primary, #f1ca91);
+  --pet-on: var(--primary-foreground, #102b32);
+  --pet-line: var(--border, rgba(241, 202, 145, 0.28));
+  --pet-song: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", serif;
+}
+html[data-local-theme="day"] {
+  --pet-paper: #f7edde;
+  --pet-card: #fbf5ea;
+  --pet-ink: #24251f;
+  --pet-soft: #5c584d;
+  --pet-mark: #a33524;
+  --pet-on: #fff8e9;
+  --pet-line: rgba(170, 155, 133, 0.45);
+}
+html[data-local-theme="night"] {
+  --pet-paper: #102b32;
+  --pet-card: #15363f;
+  --pet-ink: #fff1d9;
+  --pet-soft: #cec7b9;
+  --pet-mark: #f1ca91;
+  --pet-on: #102b32;
+  --pet-line: rgba(241, 202, 145, 0.28);
+}
+* { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--pet-paper);
+  color: var(--pet-ink);
+  font: 400 13px/1.65 var(--pet-song);
+  overflow: hidden;
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+.shell {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 14px 14px;
+  gap: 10px;
+}
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--pet-line);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+}
+.brand svg { width: 20px; height: 20px; color: var(--pet-mark); flex: none; }
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--pet-soft);
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--pet-line);
+  background: var(--pet-card);
+}
+.badge i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--pet-mark);
+  display: inline-block;
+}
+.badge.busy i { animation: pulseDot 1.2s ease-in-out infinite; }
+@keyframes pulseDot {
+  0%, 100% { opacity: 0.45; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.25); }
+}
+
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 250px;
+  border: 1px solid var(--pet-line);
+  border-radius: 10px;
+  background:
+    radial-gradient(circle at 50% 44%, color-mix(in srgb, var(--pet-mark) 14%, transparent), transparent 64%),
+    var(--pet-card);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 14px 12px 24px;
+}
+.stage::before, .stage::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  width: 1px;
+  background: var(--pet-line);
+  opacity: 0.52;
+  pointer-events: none;
+}
+.stage::before { left: 8px; }
+.stage::after { right: 8px; }
+
+canvas#fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.bubble {
+  position: relative;
+  z-index: 4;
+  max-width: 92%;
+  padding: 7px 12px;
+  margin-bottom: auto;
+  border-radius: 8px;
+  border: 1px solid var(--pet-line);
+  background: color-mix(in srgb, var(--pet-paper) 86%, transparent);
+  backdrop-filter: blur(8px);
+  font-size: 12.5px;
+  line-height: 1.6;
+  text-align: center;
+  letter-spacing: 0.04em;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+.bubble.pop { transform: scale(1.03); }
+
+.pet-wrap {
+  position: relative;
+  z-index: 2;
+  width: 204px;
+  height: 228px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  touch-action: none;
+  will-change: transform;
+}
+.pet-wrap.dragging { cursor: grabbing; }
+
+.orbit {
+  position: absolute;
+  width: 192px;
+  height: 192px;
+  border-radius: 50%;
+  border: 1px dashed color-mix(in srgb, var(--pet-mark) 36%, transparent);
+  opacity: 0.35;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+  animation: spin 26s linear infinite;
+}
+.pet-wrap[data-mood="coding"] .orbit,
+.pet-wrap[data-mood="reading"] .orbit,
+.pet-wrap[data-mood="thinking"] .orbit {
+  opacity: 0.85;
+  animation-duration: 9s;
+}
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+.shadow {
+  position: absolute;
+  bottom: 4px;
+  width: 108px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.34), transparent 72%);
+  pointer-events: none;
+  animation: shBreath 4.2s ease-in-out infinite;
+}
+@keyframes shBreath {
+  0%, 100% { transform: scale(1); opacity: 0.72; }
+  50% { transform: scale(0.84); opacity: 0.4; }
+}
+
+.pet-rig {
+  position: relative;
+  width: 188px;
+  height: 216px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center 78%;
+  animation: floatIdle 4.2s ease-in-out infinite;
+}
+.pet-rig img,
+.pet-rig video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.16));
+}
+.pet-rig [hidden] { display: none; }
+
+.pet-wrap[data-mood="coding"] .pet-rig { animation: floatWork 2.2s ease-in-out infinite; }
+.pet-wrap[data-mood="reading"] .pet-rig { animation: floatRead 3.0s ease-in-out infinite; }
+.pet-wrap[data-mood="thinking"] .pet-rig { animation: floatThink 3.4s ease-in-out infinite; }
+.pet-wrap[data-mood="greeting"] .pet-rig,
+.pet-wrap[data-mood="done"] .pet-rig,
+.pet-wrap[data-mood="happy"] .pet-rig { animation: bounceHappy 0.65s cubic-bezier(.22,1,.36,1) 2; }
+.pet-wrap[data-mood="shy"] .pet-rig { animation: wobbleShy 0.48s ease-in-out 2; }
+
+@keyframes floatIdle {
+  0%, 100% { transform: translateY(0px) rotate(-1.2deg); }
+  50% { transform: translateY(-9px) rotate(1.4deg); }
+}
+@keyframes floatWork {
+  0%, 100% { transform: translateY(0px) rotate(-2.4deg) scale(1); }
+  50% { transform: translateY(-5px) rotate(1.4deg) scale(1.02); }
+}
+@keyframes floatRead {
+  0%, 100% { transform: translateY(-1px) rotate(-1.8deg); }
+  50% { transform: translateY(-6px) rotate(1.8deg); }
+}
+@keyframes floatThink {
+  0%, 100% { transform: translateY(-2px) rotate(-4deg); }
+  50% { transform: translateY(-8px) rotate(3deg); }
+}
+@keyframes bounceHappy {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  40% { transform: translateY(-16px) scale(0.96, 1.05); }
+  75% { transform: translateY(2px) scale(1.04, 0.96); }
+}
+@keyframes wobbleShy {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  25% { transform: translateX(-6px) rotate(-5deg); }
+  75% { transform: translateX(6px) rotate(5deg); }
+}
+
+.blush {
+  position: absolute;
+  top: 44%;
+  width: 52px;
+  height: 14px;
+  display: flex;
+  justify-content: space-between;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.blush span {
+  width: 15px;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(223, 97, 73, 0.68), transparent 72%);
+}
+.pet-wrap[data-mood="happy"] .blush,
+.pet-wrap[data-mood="done"] .blush,
+.pet-wrap[data-mood="shy"] .blush { opacity: 1; }
+
+.mood-tag {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  z-index: 4;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--pet-line);
+  background: color-mix(in srgb, var(--pet-paper) 82%, transparent);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--pet-soft);
+}
+.affection {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  z-index: 4;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--pet-line);
+  background: color-mix(in srgb, var(--pet-paper) 82%, transparent);
+  font-size: 11px;
+  color: var(--pet-mark);
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+button.act {
+  min-height: 34px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--pet-line);
+  background: var(--pet-card);
+  color: var(--pet-ink);
+  font: 400 12px/1 var(--pet-song);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s, background-color 0.2s;
+}
+button.act:hover { border-color: var(--pet-mark); color: var(--pet-mark); }
+button.act.on {
+  background: var(--pet-mark);
+  color: var(--pet-on);
+  border-color: var(--pet-mark);
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--pet-soft);
+}
+.foot button {
+  background: none;
+  border: 0;
+  color: var(--pet-soft);
+  font: inherit;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+.foot button:hover { color: var(--pet-mark); }
+
+@media (prefers-reduced-motion: reduce) {
+  .pet-rig, .shadow, .orbit, .badge.busy i { animation: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="-26 -26 52 52" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <g stroke-width="1.35" opacity=".82">
+          <path transform="rotate(36)" d="M-2.2-10.5 L0-14.6 L2.2-10.5"/>
+          <path transform="rotate(108)" d="M-2.2-10.5 L0-14.6 L2.2-10.5"/>
+          <path transform="rotate(180)" d="M-2.2-10.5 L0-14.6 L2.2-10.5"/>
+          <path transform="rotate(252)" d="M-2.2-10.5 L0-14.6 L2.2-10.5"/>
+          <path transform="rotate(324)" d="M-2.2-10.5 L0-14.6 L2.2-10.5"/>
+        </g>
+        <g stroke-width="1.6">
+          <path transform="rotate(0)" d="M-5.2-6.8 C-11.2-12.6 -8.8-21.5 0-21.8 C8.8-21.5 11.2-12.6 5.2-6.8"/>
+          <path transform="rotate(72)" d="M-5.2-6.8 C-11.2-12.6 -8.8-21.5 0-21.8 C8.8-21.5 11.2-12.6 5.2-6.8"/>
+          <path transform="rotate(144)" d="M-5.2-6.8 C-11.2-12.6 -8.8-21.5 0-21.8 C8.8-21.5 11.2-12.6 5.2-6.8"/>
+          <path transform="rotate(216)" d="M-5.2-6.8 C-11.2-12.6 -8.8-21.5 0-21.8 C8.8-21.5 11.2-12.6 5.2-6.8"/>
+          <path transform="rotate(288)" d="M-5.2-6.8 C-11.2-12.6 -8.8-21.5 0-21.8 C8.8-21.5 11.2-12.6 5.2-6.8"/>
+        </g>
+        <circle r="2.2" fill="currentColor" stroke="none"/>
+      </svg>
+      <span>月影 · 双子娘</span>
+    </div>
+    <span class="badge" id="statusBadge"><i></i><span id="statusText">赏梅静候</span></span>
+  </header>
+
+  <main class="stage" id="stage">
+    <canvas id="fx"></canvas>
+    <div class="bubble" id="bubble">疏影横斜水清浅，双子娘在此候君落笔。</div>
+    <div class="pet-wrap" id="petWrap" data-mood="idle" title="点额头摸头，点脸颊轻戳，按住可拖拽">
+      <div class="orbit"></div>
+      <div class="shadow"></div>
+      <div class="pet-rig" id="petRig">
+        <img id="petImg" src="/art/idle.png" alt="古风宋韵双子猫娘">
+        <video id="petVideo" autoplay loop muted playsinline hidden></video>
+        <div class="blush"><span></span><span></span></div>
+      </div>
+    </div>
+    <span class="mood-tag" id="moodTag">Auto · 赏梅待机</span>
+    <span class="affection" id="affection">♡ 1</span>
+  </main>
+
+  <section class="controls" aria-label="互动控制">
+    <button class="act" id="btnPat" type="button">摸头</button>
+    <button class="act" id="btnPoke" type="button">轻戳</button>
+    <button class="act" id="btnPose" type="button">换态</button>
+    <button class="act" id="btnFocus" type="button">一炷香</button>
+  </section>
+
+  <footer class="foot">
+    <span id="taskNote">官方 Hooks 联动中 · 点她可互动</span>
+    <button id="btnTheme" type="button" title="切换跟随宿主 / 疏影日 / 暗香夜">主题：跟随</button>
+  </footer>
+</div>
+<script src="/pet.js"></script>
+</body>
+</html>

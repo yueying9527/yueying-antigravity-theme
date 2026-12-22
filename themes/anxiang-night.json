@@ -1,0 +1,62 @@
+{
+  "id": "anxiang-night",
+  "label": "月影 · 册页",
+  "mode": "dark",
+  "seeds": {
+    "background": "#102b32",
+    "foreground": "#fff1d9",
+    "primary": "#f1ca91",
+    "primaryForeground": "#102b32",
+    "codeForeground": "#92e1dc",
+    "sidebar": "#0c2228",
+    "card": "#15363f",
+    "homeGlow": "#f1ca911a",
+    "border": "#63787a70",
+    "cardBorder": "#f1ca9138",
+    "sidebarStrong": "#091b20",
+    "cardStrong": "#19404a",
+    "borderStrong": "#88a3a6a6",
+    "cardBorderStrong": "#f1ca9166",
+    "link": "#f1ca91",
+    "success": "#83d6aa",
+    "warning": "#f2c272",
+    "error": "#ffad9d"
+  },
+  "syntax": {
+    "comment": "#8ea7a9",
+    "punctuation": "#a9b9b7",
+    "property": "#92e1dc",
+    "deleted": "#ffad9d",
+    "inserted": "#83d6aa",
+    "tag": "#f1ca91",
+    "constant": "#f4a688",
+    "number": "#f4a688",
+    "string": "#9ad9b8",
+    "attrName": "#e6b8e0",
+    "builtin": "#92e1dc",
+    "operator": "#cec7b9",
+    "variable": "#fff1d9",
+    "attrValue": "#9ad9b8",
+    "keyword": "#f1ca91",
+    "function": "#92e1dc",
+    "className": "#e6b8e0",
+    "regex": "#f2c272"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/home-night.jpg",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/chat-night.svg",
+      "rendering": "auto",
+      "opacity": 0.92
+    },
+    "chatColumn": {
+      "src": "assets/column-night.svg",
+      "rendering": "auto",
+      "opacity": 0.95
+    }
+  }
+}

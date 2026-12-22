@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="mist-tr" cx="86%" cy="14%" r="46%">
+      <stop offset="0%" stop-color="#e8d8bf" stop-opacity="0.52"/>
+      <stop offset="65%" stop-color="#efe3d0" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#f7edde" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="mist-bl" cx="14%" cy="86%" r="44%">
+      <stop offset="0%" stop-color="#e5d4ba" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#f7edde" stop-opacity="0"/>
+    </radialGradient>
+    <style>
+      .p1 { animation: driftA 24s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+      .p2 { animation: driftB 30s ease-in-out -8s infinite; transform-box: fill-box; transform-origin: center; }
+      .mist-b { animation: breathe 14s ease-in-out infinite; }
+      @keyframes driftA {
+        0% { transform: translate(0,0) rotate(-8deg); opacity: 0; }
+        14% { opacity: 0.65; }
+        82% { opacity: 0.45; }
+        100% { transform: translate(-220px, 340px) rotate(36deg); opacity: 0; }
+      }
+      @keyframes driftB {
+        0% { transform: translate(0,0) rotate(10deg); opacity: 0; }
+        16% { opacity: 0.55; }
+        84% { opacity: 0.36; }
+        100% { transform: translate(-180px, 390px) rotate(-28deg); opacity: 0; }
+      }
+      @keyframes breathe { 0%,100% { opacity: 0.72; } 50% { opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) { .p1, .p2, .mist-b { animation: none; opacity: 0.45; } }
+    </style>
+  </defs>
+  <rect width="1600" height="900" fill="#f7edde"/>
+  <rect class="mist-b" width="1600" height="900" fill="url(#mist-tr)"/>
+  <rect width="1600" height="900" fill="url(#mist-bl)"/>
+  <path d="M0 830 Q220 778 440 818 T920 864 L920 900 L0 900 Z" fill="#aa9b85" opacity="0.09"/>
+  <path d="M980 865 Q1240 798 1440 828 T1600 812 L1600 900 L980 900 Z" fill="#aa9b85" opacity="0.1"/>
+  <path class="p1" d="M1260 120 C1266 115 1273 117 1271 124 C1269 130 1261 129 1260 120 Z" fill="#fffaf2" stroke="#8a7c68" stroke-width="0.6"/>
+  <path class="p2" d="M440 160 C445 156 451 158 449 164 C447 169 440 168 440 160 Z" fill="#fffaf2" stroke="#8a7c68" stroke-width="0.55"/>
+</svg>

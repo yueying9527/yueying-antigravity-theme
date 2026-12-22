@@ -1,0 +1,62 @@
+{
+  "id": "shuying-day",
+  "label": "月影 · 册页",
+  "mode": "light",
+  "seeds": {
+    "background": "#f7edde",
+    "foreground": "#24251f",
+    "primary": "#a33524",
+    "primaryForeground": "#fff8e9",
+    "codeForeground": "#135668",
+    "sidebar": "#efe3d0",
+    "card": "#fbf5ea",
+    "homeGlow": "#a3352414",
+    "border": "#aa9b8566",
+    "cardBorder": "#aa9b8578",
+    "sidebarStrong": "#e9dac3",
+    "cardStrong": "#fffbf2",
+    "borderStrong": "#7a6d5a99",
+    "cardBorderStrong": "#7a6d5ab3",
+    "link": "#a33524",
+    "success": "#245c3d",
+    "warning": "#87530e",
+    "error": "#922315"
+  },
+  "syntax": {
+    "comment": "#6e685b",
+    "punctuation": "#6a6356",
+    "property": "#135668",
+    "deleted": "#922315",
+    "inserted": "#245c3d",
+    "tag": "#a33524",
+    "constant": "#8b4f14",
+    "number": "#8b4f14",
+    "string": "#2b5d40",
+    "attrName": "#6c3a5c",
+    "builtin": "#135668",
+    "operator": "#5c584d",
+    "variable": "#24251f",
+    "attrValue": "#2b5d40",
+    "keyword": "#a33524",
+    "function": "#135668",
+    "className": "#6c3a5c",
+    "regex": "#87530e"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/home-day.jpg",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/chat-day.svg",
+      "rendering": "auto",
+      "opacity": 0.92
+    },
+    "chatColumn": {
+      "src": "assets/column-day.svg",
+      "rendering": "auto",
+      "opacity": 0.95
+    }
+  }
+}

@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" preserveAspectRatio="none">
+  <defs>
+    <radialGradient id="col-glow-night" cx="50%" cy="100%" r="54%" fx="50%" fy="98%">
+      <stop offset="0%" stop-color="#f1ca91" stop-opacity="0.12"/>
+      <stop offset="52%" stop-color="#92e1dc" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#102b32" stop-opacity="0"/>
+    </radialGradient>
+    <style>
+      .orbit-cw { animation: spinCW 26s linear infinite; transform-origin: 0px 0px; }
+      .orbit-ccw { animation: spinCCW 16s linear infinite; transform-origin: 0px 0px; }
+      .star-pulse { animation: starBlink 4.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+      .breathe { animation: glowBreathe 7.2s ease-in-out infinite; }
+      .m1 { animation: riseMote 13s linear infinite; }
+      .m2 { animation: riseMote 11s linear -4.2s infinite; }
+      .m3 { animation: riseMote 15s linear -8.6s infinite; }
+      @keyframes spinCW { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+      @keyframes spinCCW { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+      @keyframes starBlink {
+        0%, 100% { opacity: 0.22; transform: scale(0.8); }
+        50% { opacity: 0.92; transform: scale(1.1); }
+      }
+      @keyframes glowBreathe {
+        0%, 100% { opacity: 0.68; }
+        50% { opacity: 1; }
+      }
+      @keyframes riseMote {
+        0% { transform: translateY(24px); opacity: 0; }
+        18% { opacity: 0.58; }
+        80% { opacity: 0.26; }
+        100% { transform: translateY(-190px); opacity: 0; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .orbit-cw, .orbit-ccw, .star-pulse, .breathe, .m1, .m2, .m3 { animation: none; opacity: 0.6; }
+      }
+    </style>
+  </defs>
+
+  <!-- Subtle bottom breathing halo behind composer -->
+  <rect class="breathe" x="0" y="640" width="1000" height="360" fill="url(#col-glow-night)"/>
+
+  <!-- Song folio hairline borders pinned strictly to reading column edges -->
+  <line x1="2" y1="0" x2="2" y2="1000" stroke="#f1ca91" stroke-opacity="0.24" stroke-width="1" vector-effect="non-scaling-stroke"/>
+  <line x1="8" y1="0" x2="8" y2="1000" stroke="#63787a" stroke-opacity="0.2" stroke-width="1" vector-effect="non-scaling-stroke"/>
+  <line x1="998" y1="0" x2="998" y2="1000" stroke="#f1ca91" stroke-opacity="0.24" stroke-width="1" vector-effect="non-scaling-stroke"/>
+  <line x1="992" y1="0" x2="992" y2="1000" stroke="#63787a" stroke-opacity="0.2" stroke-width="1" vector-effect="non-scaling-stroke"/>
+
+  <!-- Top-left aspect-locked Gemini 4-point star marker -->
+  <svg x="18" y="18" width="24" height="24" viewBox="0 0 24 24" preserveAspectRatio="xMinYMin meet">
+    <path class="star-pulse" d="M12 2 C12.8 9.2 14.8 11.2 22 12 C14.8 12.8 12.8 14.8 12 22 C11.2 14.8 9.2 12.8 2 12 C9.2 11.2 11.2 9.2 12 2 Z" fill="#92e1dc"/>
+  </svg>
+
+  <!-- Top-right aspect-locked Song Plum x Gemini Orbital Emblem -->
+  <svg x="900" y="14" width="84" height="84" viewBox="-42 -42 84 84" preserveAspectRatio="xMaxYMin meet">
+    <circle r="33" fill="none" stroke="#f1ca91" stroke-opacity="0.18" stroke-width="0.9" stroke-dasharray="3 6"/>
+    <ellipse class="orbit-ccw" rx="37" ry="14" fill="none" stroke="#92e1dc" stroke-opacity="0.2" stroke-width="0.85"/>
+    <g class="orbit-cw">
+      <circle cx="0" cy="-33" r="2.1" fill="#f1ca91" fill-opacity="0.65"/>
+      <circle cx="28.6" cy="16.5" r="1.6" fill="#92e1dc" fill-opacity="0.62"/>
+      <circle cx="-28.6" cy="16.5" r="1.6" fill="#f1ca91" fill-opacity="0.48"/>
+    </g>
+    <g fill="none" stroke="#f1ca91" stroke-opacity="0.34" stroke-linecap="round" stroke-linejoin="round">
+      <g stroke-width="1.2">
+        <path transform="rotate(36)" d="M-2.2-10.5 L0-14.6 L2.2-10.5"/>
+        <path transform="rotate(108)" d="M-2.2-10.5 L0-14.6 L2.2-10.5"/>
+        <path transform="rotate(180)" d="M-2.2-10.5 L0-14.6 L2.2-10.5"/>
+        <path transform="rotate(252)" d="M-2.2-10.5 L0-14.6 L2.2-10.5"/>
+        <path transform="rotate(324)" d="M-2.2-10.5 L0-14.6 L2.2-10.5"/>
+      </g>
+      <g stroke-width="1.45">
+        <path transform="rotate(0)" d="M-5.2-6.8 C-11.2-12.6 -8.8-21.5 0-21.8 C8.8-21.5 11.2-12.6 5.2-6.8"/>
+        <path transform="rotate(72)" d="M-5.2-6.8 C-11.2-12.6 -8.8-21.5 0-21.8 C8.8-21.5 11.2-12.6 5.2-6.8"/>
+        <path transform="rotate(144)" d="M-5.2-6.8 C-11.2-12.6 -8.8-21.5 0-21.8 C8.8-21.5 11.2-12.6 5.2-6.8"/>
+        <path transform="rotate(216)" d="M-5.2-6.8 C-11.2-12.6 -8.8-21.5 0-21.8 C8.8-21.5 11.2-12.6 5.2-6.8"/>
+        <path transform="rotate(288)" d="M-5.2-6.8 C-11.2-12.6 -8.8-21.5 0-21.8 C8.8-21.5 11.2-12.6 5.2-6.8"/>
+      </g>
+      <circle r="2.0" fill="#f1ca91" fill-opacity="0.34" stroke="none"/>
+    </g>
+  </svg>
+
+  <!-- Subtle rising starlight motes near bottom reading-column margins -->
+  <svg x="0" y="760" width="1000" height="220" viewBox="0 0 1000 220" preserveAspectRatio="xMidYMax meet">
+    <circle class="m1" cx="62" cy="192" r="2.1" fill="#f1ca91"/>
+    <circle class="m2" cx="938" cy="186" r="2.2" fill="#92e1dc"/>
+    <circle class="m3" cx="892" cy="204" r="1.6" fill="#f1ca91"/>
+  </svg>
+</svg>

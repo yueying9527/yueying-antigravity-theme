@@ -4,6 +4,8 @@
   const petImg = document.getElementById('petImg');
   const petVideo = document.getElementById('petVideo');
   const bubble = document.getElementById('bubble');
+  const brandName = document.getElementById('brandName');
+  const personaPill = document.getElementById('personaPill');
   const statusBadge = document.getElementById('statusBadge');
   const statusText = document.getElementById('statusText');
   const moodTag = document.getElementById('moodTag');
@@ -39,26 +41,59 @@
     idle: ['idle'],
   };
 
-  const LINES = {
-    morning: ['晨光微熹，宣纸初展，今日先写哪一卷？', '早安，梅枝上还沾着清露呢。'],
-    noon: ['日影正中，写完这一段记得歇歇眼。', '茶已温好，随时听君差遣。'],
-    dusk: ['暗香浮动月黄昏，正是最静心写码的时辰。', '暮色初起，星芒已亮，继续推进吧。'],
-    night: ['夜深露重，若这一轮收尾了，早些歇息可好？', '月照梅梢，我陪你把最后一行改完。'],
-    greeting: ['新卷启封，双子娘已就位候君差遣～'],
-    thinking: ['容我托腮凝思片刻，理清这一步头绪…', '星轨推演中，答案马上落纸。'],
-    reading: ['展卷翻查典籍中，细节一丝不漏…', '正在细读文件与资料，请稍候片刻。'],
-    coding: ['研墨挥毫落笔中，这一段代码交给我守着！', '案前笔走龙蛇，正在执行修改与校验…'],
-    done: ['大功告成！梅瓣落水，这一轮圆满收官～', '妥帖落笔，快去验看成果吧！'],
-    pat: ['唔……摸头好舒服，猫耳都要翘起来啦～', '再夸两句，干活更有灵气啦！', '有我在旁守着，放心写便是。'],
-    poke1: ['呀，别突然戳发簪呀！', '怎么了嘛，要我帮你盯着进度吗？'],
-    poke2: ['再戳我就要鼓起脸颊生气了哦！', '哼，梅花瓣都要被你晃落啦。'],
-    poke3: ['气鼓鼓……要摸摸头才能哄好！', '不理你三秒钟——除非轻拍一下头顶。'],
-    focusStart: ['一炷香（25 分钟）已点起，静心专注，我替你守时。'],
-    focusDone: ['一炷香燃尽啦！起身眺望片刻，舒展一下肩颈吧。'],
+  // Dual Gemini personas: Shuying (Day: bright & playful) vs Anxiang (Night: calm & gentle)
+  const PERSONAS = {
+    day: {
+      name: '月影 · 疏影',
+      badge: '日格',
+      lines: {
+        switchIn: ['天光破晓啦！暗香去歇着，换我「疏影」来值班！', '宣纸展平，疏影上线——今天也要元气满满地写！'],
+        morning: ['早安！梅枝上还沾着清露，快开新卷吧～', '晨光这么好，今天第一个难题交给谁呀？'],
+        noon: ['日影正中，写完这段记得抬头看看窗外哦！', '午茶温好啦，随时听候差遣！'],
+        dusk: ['虽然快黄昏了，但只要还没切夜景，还是我疏影当家～'],
+        night: ['咦，都这么晚还开着日景呀？护眼模式要不要切给暗香？'],
+        greeting: ['新卷启封！疏影已就位，放马过来吧～'],
+        thinking: ['咦，这处逻辑有点意思，容我转转星轨算清楚！', '稍等一下下，思路马上就亮起来啦！'],
+        reading: ['让我飞速翻翻这几卷典籍，藏得再深也逃不过我的眼！', '逐行扫读中，细节交给我把关～'],
+        coding: ['墨研好了，刷刷两笔搞定它！', '案前笔走龙蛇，看我一口气落笔成型！'],
+        done: ['大功告成！快夸夸我，梅瓣都为你鼓掌啦～', '漂亮收官！这一卷写得真利落！'],
+        pat: ['哼哼，算你有眼光～猫耳都要翘起来啦！', '再多摸两下，待会儿干活更快哦～', '嘿嘿，被夸得星芒都闪起来了！'],
+        poke1: ['呀！别突然戳我呆毛啦！', '干嘛戳我呀，是不是卡壳想找我商量？'],
+        poke2: ['再戳我就要把梅花瓣全抖到你键盘上咯！', '哼，发簪都快被你戳歪啦！'],
+        poke3: ['气鼓鼓……不理你啦，除非好好摸摸头赔礼！', '小猫耳已经飞机耳了，快哄我！'],
+        drag: ['哇哇轻一点——呆毛都要被甩直啦！'],
+        focusStart: ['一炷香（25 分钟）点起！这段时间谁都不许摸鱼哦～'],
+        focusDone: ['叮～一炷香燃尽啦！快起身伸个大大的懒腰！'],
+      },
+    },
+    night: {
+      name: '月影 · 暗香',
+      badge: '夜格',
+      lines: {
+        switchIn: ['暮色四合，疏影退场了，今晚由「暗香」陪你慢慢写。', '月色初上，星灯已亮，接下来交给我守着吧。'],
+        morning: ['晨雾未散，趁着静谧先理清今日要务吧。'],
+        noon: ['即便在白昼，暗香也会替你留一方清静书案。'],
+        dusk: ['暗香浮动月黄昏，正是最静心写码的时辰。', '晚风起时，刚好适合把未竟的一卷收尾。'],
+        night: ['月已西斜，这轮改完便早些歇息，莫要熬坏了眼。', '夜深露重，不急，我陪你把最后一行安顿好。'],
+        greeting: ['新卷初开，月明风清，请慢慢落笔。'],
+        thinking: ['夜色尚早，莫急，待我替你细细推演。', '星灯微明，正在沉心梳理脉络…'],
+        reading: ['轻翻旧卷，替你把关键脉络一一拾起。', '细览典籍中，片刻便有眉目。'],
+        coding: ['灯影摇曳，这一卷我替你稳稳守着落笔。', '静心挥毫中，不必担心疏漏。'],
+        done: ['妥帖落笔了，辛苦你，且饮一口温茶吧。', '这一轮圆满收官，今夜月色也更柔和了。'],
+        pat: ['……唔，今日辛苦了，靠一会儿也无妨。', '你的手很暖……那我再多陪你写一会吧。', '嗯，听话，有我在旁替你掌灯呢。'],
+        poke1: ['嘘，别闹……我在替你盯着星轨呢。', '嗯？可是哪里拿不定主意了？'],
+        poke2: ['再捉弄我，今晚的星灯可要偏过头去了。', '发簪上的螺钿都被你晃动了呀。'],
+        poke3: ['……真是拿你没办法，轻拍一下头顶我就原谅你。', '再戳的话，今晚就不替你留灯了哦。'],
+        drag: ['慢些……衣袖和猫尾都要缠在一起了。'],
+        focusStart: ['一炷香（25 分钟）已燃起，万籁俱寂，安心专注便是。'],
+        focusDone: ['香尽茶温，起身远眺片刻，松一松眉心吧。'],
+      },
+    },
   };
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let artManifest = { idle: { kind: 'image', src: '/art/idle.png' } };
+  let artManifest = { day: {}, night: {}, shared: { idle: { kind: 'image', src: '/art/idle.png' } } };
+  let currentPersona = 'night';
   let currentMood = 'idle';
   let moodLockUntil = 0;
   let lastHookUpdatedAt = 0;
@@ -77,12 +112,68 @@
     return arr[Math.floor(Math.random() * arr.length)];
   }
 
+  function parseLuminance(colorStr) {
+    if (!colorStr) return null;
+    const s = colorStr.trim();
+    let r, g, b;
+    const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(s);
+    if (hex) {
+      const h = hex[1];
+      if (h.length === 3) {
+        r = parseInt(h[0] + h[0], 16);
+        g = parseInt(h[1] + h[1], 16);
+        b = parseInt(h[2] + h[2], 16);
+      } else {
+        r = parseInt(h.slice(0, 2), 16);
+        g = parseInt(h.slice(2, 4), 16);
+        b = parseInt(h.slice(4, 6), 16);
+      }
+    } else {
+      const rgb = /rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/i.exec(s);
+      if (!rgb) return null;
+      r = Number(rgb[1]);
+      g = Number(rgb[2]);
+      b = Number(rgb[3]);
+    }
+    return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+  }
+
+  function detectPersona() {
+    const manual = themeModes[themeIdx];
+    if (manual === 'day' || manual === 'night') return manual;
+    const bg = getComputedStyle(document.body).backgroundColor;
+    const lum = parseLuminance(bg);
+    if (lum !== null) return lum >= 0.5 ? 'day' : 'night';
+    return window.matchMedia('(prefers-color-scheme: light)').matches ? 'day' : 'night';
+  }
+
+  function syncPersona(announce = false) {
+    const next = detectPersona();
+    const changed = next !== currentPersona;
+    currentPersona = next;
+    document.documentElement.dataset.persona = next;
+    const p = PERSONAS[next];
+    brandName.textContent = p.name;
+    personaPill.textContent = p.badge;
+    applyArt(currentMood);
+    if (changed && announce) {
+      say(pick(p.lines.switchIn));
+      const rect = stage.getBoundingClientRect();
+      spawnBurst(rect.width * 0.5, rect.height * 0.45, 'star', 7);
+    }
+  }
+
+  function personaLines() {
+    return PERSONAS[currentPersona].lines;
+  }
+
   function timeGreeting() {
+    const lines = personaLines();
     const h = new Date().getHours();
-    if (h >= 5 && h < 11) return pick(LINES.morning);
-    if (h >= 11 && h < 17) return pick(LINES.noon);
-    if (h >= 17 && h < 23) return pick(LINES.dusk);
-    return pick(LINES.night);
+    if (h >= 5 && h < 11) return pick(lines.morning);
+    if (h >= 11 && h < 17) return pick(lines.noon);
+    if (h >= 17 && h < 23) return pick(lines.dusk);
+    return pick(lines.night);
   }
 
   function say(text) {
@@ -96,8 +187,13 @@
 
   function resolveArt(mood) {
     const chain = FALLBACK_CHAIN[mood] || ['idle'];
+    const scoped = artManifest[currentPersona] || {};
+    const shared = artManifest.shared || {};
     for (const key of chain) {
-      if (artManifest[key]) return artManifest[key];
+      if (scoped[key]) return scoped[key];
+    }
+    for (const key of chain) {
+      if (shared[key]) return shared[key];
     }
     return { kind: 'image', src: '/art/idle.png' };
   }
@@ -127,7 +223,7 @@
         frameTimer = setInterval(() => {
           frameIdx = (frameIdx + 1) % spec.frames.length;
           petImg.src = spec.frames[frameIdx];
-        }, 560);
+        }, currentPersona === 'day' ? 480 : 620);
       }
       return;
     }
@@ -148,6 +244,13 @@
     localStorage.setItem('yy_pet_affection', String(affection));
     affectionEl.textContent = `♡ ${affection}`;
   }
+
+  // Listen to Antigravity host theme-change pushed via preload.js
+  window.addEventListener('message', (event) => {
+    if (event.data?.type === 'theme-change') {
+      requestAnimationFrame(() => syncPersona(true));
+    }
+  });
 
   // Particle layer: plum petals & Gemini 4-point sparkles
   const particles = [];
@@ -189,11 +292,11 @@
     if (reducedMotion || particles.length > 26) return;
     const rect = stage.getBoundingClientRect();
     particles.push({
-      kind: 'petal',
+      kind: currentPersona === 'night' && Math.random() < 0.38 ? 'star' : 'petal',
       x: Math.random() * rect.width,
       y: -10,
-      vx: -0.28 + Math.random() * 0.56,
-      vy: 0.45 + Math.random() * 0.45,
+      vx: -0.26 + Math.random() * 0.52,
+      vy: 0.42 + Math.random() * 0.42,
       size: 4.5 + Math.random() * 2.5,
       rot: Math.random() * Math.PI * 2,
       vrot: (Math.random() - 0.5) * 0.03,
@@ -236,7 +339,7 @@
     const rect = stage.getBoundingClientRect();
     ctx.clearRect(0, 0, rect.width, rect.height);
     tick += 1;
-    if (tick % 95 === 0) spawnAmbientPetal();
+    if (tick % (currentPersona === 'day' ? 82 : 112) === 0) spawnAmbientPetal();
     const starCol = markColor();
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
@@ -244,7 +347,7 @@
       p.y += p.vy;
       p.rot += p.vrot;
       p.life -= p.decay;
-      if (p.kind === 'star') p.vy += 0.025;
+      if (p.kind === 'star' && p.vy < 1.2) p.vy += 0.015;
       if (p.life <= 0 || p.y > rect.height + 20) {
         particles.splice(i, 1);
         continue;
@@ -261,7 +364,7 @@
     pokeStreak = 0;
     bumpAffection(1);
     setMood('happy', 3200);
-    say(pick(LINES.pat));
+    say(pick(personaLines().pat));
     const rect = stage.getBoundingClientRect();
     spawnBurst(cx ?? rect.width * 0.5, cy ?? rect.height * 0.44, 'star', 9);
     spawnBurst(cx ?? rect.width * 0.5, cy ?? rect.height * 0.44, 'petal', 4);
@@ -270,9 +373,10 @@
   function doPoke(cx, cy) {
     pokeStreak += 1;
     setMood('shy', 3400);
-    if (pokeStreak === 1) say(pick(LINES.poke1));
-    else if (pokeStreak === 2) say(pick(LINES.poke2));
-    else say(pick(LINES.poke3));
+    const lines = personaLines();
+    if (pokeStreak === 1) say(pick(lines.poke1));
+    else if (pokeStreak === 2) say(pick(lines.poke2));
+    else say(pick(lines.poke3));
     const rect = stage.getBoundingClientRect();
     spawnBurst(cx ?? rect.width * 0.5, cy ?? rect.height * 0.55, 'petal', 6);
   }
@@ -311,7 +415,7 @@
       if (relY < 0.45) doPat(sx, sy);
       else doPoke(sx, sy);
     } else {
-      say('轻拿轻放呀，差一点就把四芒星晃掉了～');
+      say(pick(personaLines().drag));
     }
     dragStart = null;
   });
@@ -323,7 +427,8 @@
   btnPose.onclick = () => {
     const next = cycleOrder[(cycleOrder.indexOf(currentMood) + 1) % cycleOrder.length];
     setMood(next, 10000);
-    if (LINES[next]) say(pick(LINES[next]));
+    const lines = personaLines();
+    if (lines[next]) say(pick(lines[next]));
     else say(timeGreeting());
   };
 
@@ -351,7 +456,7 @@
     focusLeftSec = 25 * 60;
     renderFocus();
     setMood('coding', 5000);
-    say(pick(LINES.focusStart));
+    say(pick(personaLines().focusStart));
     focusTimer = setInterval(() => {
       focusLeftSec -= 1;
       if (focusLeftSec <= 0) {
@@ -359,7 +464,7 @@
         focusTimer = null;
         renderFocus();
         setMood('done', 8000);
-        say(pick(LINES.focusDone));
+        say(pick(personaLines().focusDone));
         const rect = stage.getBoundingClientRect();
         spawnBurst(rect.width * 0.5, rect.height * 0.45, 'star', 12);
         spawnBurst(rect.width * 0.5, rect.height * 0.45, 'petal', 8);
@@ -382,6 +487,7 @@
       document.documentElement.setAttribute('data-local-theme', 'night');
       btnTheme.textContent = '主题：暗香夜';
     }
+    syncPersona(true);
   };
 
   // Poll official hook-written state via sidecar /api/status
@@ -418,12 +524,13 @@
         if (changed) {
           lastHookUpdatedAt = updatedAt;
           setMood(hookMood);
+          const lines = personaLines();
           if (hookMood === 'done') {
-            say(pick(LINES.done));
+            say(pick(lines.done));
             const rect = stage.getBoundingClientRect();
             spawnBurst(rect.width * 0.5, rect.height * 0.45, 'star', 10);
-          } else if (LINES[hookMood]) {
-            say(pick(LINES[hookMood]));
+          } else if (lines[hookMood]) {
+            say(pick(lines[hookMood]));
           }
         }
       }
@@ -432,6 +539,7 @@
     }
   }
 
+  syncPersona(false);
   say(timeGreeting());
   pollStatus();
   setInterval(pollStatus, 1800);

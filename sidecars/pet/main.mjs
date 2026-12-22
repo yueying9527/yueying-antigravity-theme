@@ -7,6 +7,7 @@ import { Response, SidecarApp } from 'sidecar_sdk';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ART_DIR = join(__dirname, 'art');
 const STATES = ['idle', 'greeting', 'thinking', 'reading', 'coding', 'done', 'happy', 'shy'];
+const SCOPES = ['shared', 'day', 'night'];
 const NO_STORE = { 'Cache-Control': 'no-store, no-cache, must-revalidate' };
 const SAFE_ART_NAME = /^[a-z0-9_-]+\.(png|webp|webm)$/i;
 const MIME = {
@@ -34,7 +35,6 @@ function readHookState() {
   try {
     const parsed = JSON.parse(readFileSync(file, 'utf8'));
     const ageMs = Date.now() - Number(parsed.updatedAt || 0);
-    // Automatically relax stale active states back to idle if no hook fired recently.
     const mood = String(parsed.mood || 'idle');
     if (mood === 'done' && ageMs > 6500) {
       return { ...parsed, source: 'hooks', mood: 'idle', label: '赏梅静候', ageMs };
@@ -48,38 +48,43 @@ function readHookState() {
   }
 }
 
-/**
- * Discovers available art per state with automatic upgrade priority:
- * 1) transparent looping video:  <state>.webm
- * 2) two-frame sprite animation: <state>_01.png + <state>_02.png (or .webp)
- * 3) single high-res sprite:     <state>.png (or .webp)
- */
-function discoverArtManifest() {
-  const files = existsSync(ART_DIR)
-    ? new Set(readdirSync(ART_DIR).filter((f) => SAFE_ART_NAME.test(f)))
+function scanScope(dir, urlPrefix) {
+  const files = existsSync(dir)
+    ? new Set(readdirSync(dir).filter((f) => SAFE_ART_NAME.test(f)))
     : new Set();
-
-  const manifest = {};
+  const out = {};
   for (const state of STATES) {
     if (files.has(`${state}.webm`)) {
-      manifest[state] = { kind: 'video', src: `/art/${state}.webm` };
+      out[state] = { kind: 'video', src: `${urlPrefix}/${state}.webm` };
       continue;
     }
     for (const ext of ['webp', 'png']) {
       if (files.has(`${state}_01.${ext}`) && files.has(`${state}_02.${ext}`)) {
-        manifest[state] = {
+        out[state] = {
           kind: 'frames',
-          frames: [`/art/${state}_01.${ext}`, `/art/${state}_02.${ext}`],
+          frames: [`${urlPrefix}/${state}_01.${ext}`, `${urlPrefix}/${state}_02.${ext}`],
         };
         break;
       }
       if (files.has(`${state}.${ext}`)) {
-        manifest[state] = { kind: 'image', src: `/art/${state}.${ext}` };
+        out[state] = { kind: 'image', src: `${urlPrefix}/${state}.${ext}` };
         break;
       }
     }
   }
-  return manifest;
+  return out;
+}
+
+/**
+ * Discovers dual-persona art (`art/day/`, `art/night/`) plus fallback `art/`.
+ * Priority per state: .webm -> _01/_02 two-frame -> single .webp/.png.
+ */
+function discoverArtManifest() {
+  return {
+    day: scanScope(join(ART_DIR, 'day'), '/art/day'),
+    night: scanScope(join(ART_DIR, 'night'), '/art/night'),
+    shared: scanScope(ART_DIR, '/art'),
+  };
 }
 
 const app = new SidecarApp();
@@ -94,7 +99,6 @@ app.page('/pet.js', () => new Response(readText('pet.js'), {
   headers: NO_STORE,
 }));
 
-// Register static routes for every supported state art filename (single, 2-frame, webm)
 const artCandidates = new Set();
 for (const state of STATES) {
   for (const ext of ['png', 'webp', 'webm']) {
@@ -106,18 +110,22 @@ for (const state of STATES) {
   }
 }
 
-for (const filename of artCandidates) {
-  app.page(`/art/${filename}`, () => {
-    const file = join(ART_DIR, filename);
-    if (!existsSync(file)) {
-      return new Response('Not found', { status: 404, contentType: 'text/plain' });
-    }
-    const mime = MIME[extname(filename).toLowerCase()] || 'application/octet-stream';
-    return new Response(readFileSync(file), {
-      contentType: mime,
-      headers: { 'Cache-Control': 'no-cache' },
+for (const scope of SCOPES) {
+  const dir = scope === 'shared' ? ART_DIR : join(ART_DIR, scope);
+  const urlPrefix = scope === 'shared' ? '/art' : `/art/${scope}`;
+  for (const filename of artCandidates) {
+    app.page(`${urlPrefix}/${filename}`, () => {
+      const file = join(dir, filename);
+      if (!existsSync(file)) {
+        return new Response('Not found', { status: 404, contentType: 'text/plain' });
+      }
+      const mime = MIME[extname(filename).toLowerCase()] || 'application/octet-stream';
+      return new Response(readFileSync(file), {
+        contentType: mime,
+        headers: { 'Cache-Control': 'no-cache' },
+      });
     });
-  });
+  }
 }
 
 app.api('/api/status', async () => ({

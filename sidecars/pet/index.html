@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-persona="night">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -15,6 +15,16 @@
   --pet-on: var(--primary-foreground, #102b32);
   --pet-line: var(--border, rgba(241, 202, 145, 0.28));
   --pet-song: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", serif;
+  --float-dur: 4.8s;
+  --orbit-dur: 28s;
+}
+html[data-persona="day"] {
+  --float-dur: 3.4s;
+  --orbit-dur: 20s;
+}
+html[data-persona="night"] {
+  --float-dur: 5.0s;
+  --orbit-dur: 30s;
 }
 html[data-local-theme="day"] {
   --pet-paper: #f7edde;
@@ -68,6 +78,14 @@ html, body {
   letter-spacing: 0.08em;
 }
 .brand svg { width: 20px; height: 20px; color: var(--pet-mark); flex: none; }
+.persona-pill {
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--pet-line);
+  color: var(--pet-mark);
+  letter-spacing: 0.06em;
+}
 .badge {
   display: inline-flex;
   align-items: center;
@@ -106,7 +124,7 @@ html, body {
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  padding: 14px 12px 24px;
+  padding: 14px 12px 26px;
 }
 .stage::before, .stage::after {
   content: "";
@@ -171,7 +189,7 @@ canvas#fx {
   opacity: 0.35;
   pointer-events: none;
   transition: opacity 0.4s ease;
-  animation: spin 26s linear infinite;
+  animation: spin var(--orbit-dur) linear infinite;
 }
 .pet-wrap[data-mood="coding"] .orbit,
 .pet-wrap[data-mood="reading"] .orbit,
@@ -189,7 +207,7 @@ canvas#fx {
   border-radius: 50%;
   background: radial-gradient(ellipse, rgba(0, 0, 0, 0.34), transparent 72%);
   pointer-events: none;
-  animation: shBreath 4.2s ease-in-out infinite;
+  animation: shBreath var(--float-dur) ease-in-out infinite;
 }
 @keyframes shBreath {
   0%, 100% { transform: scale(1); opacity: 0.72; }
@@ -204,7 +222,7 @@ canvas#fx {
   align-items: center;
   justify-content: center;
   transform-origin: center 78%;
-  animation: floatIdle 4.2s ease-in-out infinite;
+  animation: floatIdle var(--float-dur) ease-in-out infinite;
 }
 .pet-rig img,
 .pet-rig video {
@@ -366,14 +384,15 @@ button.act.on {
         </g>
         <circle r="2.2" fill="currentColor" stroke="none"/>
       </svg>
-      <span>月影 · 双子娘</span>
+      <span id="brandName">月影 · 暗香</span>
+      <span class="persona-pill" id="personaPill">夜格</span>
     </div>
     <span class="badge" id="statusBadge"><i></i><span id="statusText">赏梅静候</span></span>
   </header>
 
   <main class="stage" id="stage">
     <canvas id="fx"></canvas>
-    <div class="bubble" id="bubble">疏影横斜水清浅，双子娘在此候君落笔。</div>
+    <div class="bubble" id="bubble">暗香浮动月黄昏，今晚我陪你慢慢写。</div>
     <div class="pet-wrap" id="petWrap" data-mood="idle" title="点额头摸头，点脸颊轻戳，按住可拖拽">
       <div class="orbit"></div>
       <div class="shadow"></div>

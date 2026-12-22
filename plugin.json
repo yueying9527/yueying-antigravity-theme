@@ -1,10 +1,10 @@
 {
   "name": "yueying-folio-theme",
   "displayName": "月影 · 册页",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "logo": "assets/logo.svg",
-  "description": "基于《月影 · 册页》宋韵 UI 设计体系的 Google Antigravity 官方轻量主题与古风双子猫娘互动桌宠插件（日夜双主题 + Hooks 状态联动 + 右侧 Sidecar 辅助窗格）。",
-  "license": "MIT",
+  "description": "基于《月影 · 册页》宋韵 UI 设计体系的 Google Antigravity 官方轻量主题与日夜双性格古风双子猫娘桌宠插件（疏影·日明朗 / 暗香·夜温婉 + 官方 Hooks 状态联动）。",
+  "license": "SEE LICENSE IN LICENSE",
   "homepage": "https://github.com/yueying9527/yueying-antigravity-theme",
   "repository": {
     "type": "git",
@@ -17,6 +17,7 @@
     "pet",
     "song-dynasty",
     "chinese-ink",
-    "gemini-chan"
+    "gemini-chan",
+    "no-claude"
   ]
 }

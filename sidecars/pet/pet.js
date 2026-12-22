@@ -112,38 +112,54 @@
     return arr[Math.floor(Math.random() * arr.length)];
   }
 
+  const probeCanvas = document.createElement('canvas');
+  probeCanvas.width = 1;
+  probeCanvas.height = 1;
+  const probeCtx = probeCanvas.getContext('2d', { willReadFrequently: true });
+  let hostBackgroundColor = '';
+
   function parseLuminance(colorStr) {
     if (!colorStr) return null;
     const s = colorStr.trim();
-    let r, g, b;
+    if (!s || s === 'transparent' || s === 'rgba(0, 0, 0, 0)') return null;
+    if (probeCtx) {
+      try {
+        probeCtx.clearRect(0, 0, 1, 1);
+        probeCtx.fillStyle = '#010203';
+        probeCtx.fillStyle = s;
+        probeCtx.fillRect(0, 0, 1, 1);
+        const [r, g, b, a] = probeCtx.getImageData(0, 0, 1, 1).data;
+        if (a === 0) return null;
+        return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+      } catch {}
+    }
     const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(s);
     if (hex) {
       const h = hex[1];
-      if (h.length === 3) {
-        r = parseInt(h[0] + h[0], 16);
-        g = parseInt(h[1] + h[1], 16);
-        b = parseInt(h[2] + h[2], 16);
-      } else {
-        r = parseInt(h.slice(0, 2), 16);
-        g = parseInt(h.slice(2, 4), 16);
-        b = parseInt(h.slice(4, 6), 16);
-      }
-    } else {
-      const rgb = /rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/i.exec(s);
-      if (!rgb) return null;
-      r = Number(rgb[1]);
-      g = Number(rgb[2]);
-      b = Number(rgb[3]);
+      const r = parseInt(h.length === 3 ? h[0] + h[0] : h.slice(0, 2), 16);
+      const g = parseInt(h.length === 3 ? h[1] + h[1] : h.slice(2, 4), 16);
+      const b = parseInt(h.length === 3 ? h[2] + h[2] : h.slice(4, 6), 16);
+      return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
     }
-    return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+    const rgb = /rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/i.exec(s);
+    if (!rgb) return null;
+    return (0.2126 * Number(rgb[1]) + 0.7152 * Number(rgb[2]) + 0.0722 * Number(rgb[3])) / 255;
   }
 
   function detectPersona() {
     const manual = themeModes[themeIdx];
     if (manual === 'day' || manual === 'night') return manual;
-    const bg = getComputedStyle(document.body).backgroundColor;
-    const lum = parseLuminance(bg);
-    if (lum !== null) return lum >= 0.5 ? 'day' : 'night';
+    const rootStyle = getComputedStyle(document.documentElement);
+    const candidates = [
+      hostBackgroundColor,
+      document.documentElement.style.getPropertyValue('--background'),
+      rootStyle.getPropertyValue('--background'),
+      rootStyle.getPropertyValue('--pet-paper'),
+    ];
+    for (const c of candidates) {
+      const lum = parseLuminance(c);
+      if (lum !== null) return lum >= 0.5 ? 'day' : 'night';
+    }
     return window.matchMedia('(prefers-color-scheme: light)').matches ? 'day' : 'night';
   }
 
@@ -248,6 +264,10 @@
   // Listen to Antigravity host theme-change pushed via preload.js
   window.addEventListener('message', (event) => {
     if (event.data?.type === 'theme-change') {
+      const vars = event.data.payload?.cssVariables;
+      if (vars && typeof vars['--background'] === 'string') {
+        hostBackgroundColor = vars['--background'];
+      }
       requestAnimationFrame(() => syncPersona(true));
     }
   });

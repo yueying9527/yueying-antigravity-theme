@@ -19,6 +19,13 @@
   --orbit-dur: 28s;
 }
 html[data-persona="day"] {
+  --pet-paper: var(--background, #f7edde);
+  --pet-card: var(--card, #fbf5ea);
+  --pet-ink: var(--foreground, #24251f);
+  --pet-soft: var(--muted-foreground, #5c584d);
+  --pet-mark: var(--primary, #a33524);
+  --pet-on: var(--primary-foreground, #fff8e9);
+  --pet-line: var(--border, rgba(170, 155, 133, 0.45));
   --float-dur: 3.4s;
   --orbit-dur: 20s;
 }
@@ -49,14 +56,16 @@ html, body {
   margin: 0;
   padding: 0;
   height: 100%;
-  background: var(--pet-paper);
-  color: var(--pet-ink);
-  font: 400 13px/1.65 var(--pet-song);
+  background: var(--pet-paper) !important;
+  color: var(--pet-ink) !important;
+  font: 400 13px/1.65 var(--pet-song) !important;
   overflow: hidden;
   transition: background-color 0.35s ease, color 0.35s ease;
 }
 .shell {
   height: 100%;
+  background: var(--pet-paper);
+  color: var(--pet-ink);
   display: flex;
   flex-direction: column;
   padding: 12px 14px 14px;

@@ -1,4 +1,4 @@
-MIT License (with No-Claude Restriction)
+MIT License (with Strict No-Claude Prohibition)
 
 Copyright (c) 2026 yueying9527
 
@@ -9,16 +9,20 @@ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 copies of the Software, and to permit persons to whom the Software is
 furnished to do so, subject to the following conditions:
 
-1. The above copyright notice, this permission notice, and the Additional
-   Restriction below shall be included in all copies or substantial portions
-   of the Software.
+1. The above copyright notice, this permission notice, and Clause 2 below
+   shall be included in all copies or substantial portions of the Software.
 
-2. Additional Restriction (No Claude):
-   Notwithstanding the foregoing, NO license or permission is granted to
-   Anthropic, PBC, its affiliates, or any Claude-branded models, products,
-   CLI tools (including Claude Code), plugins, or services to use, copy,
-   modify, distribute, integrate, bundle, or train on any portion of this
-   Software, its theme definitions, or its visual assets.
+2. Strict Prohibition (No Claude — All Rights Denied):
+   Notwithstanding anything to the contrary above, ALL rights and permissions
+   under this license are strictly and unconditionally DENIED to Anthropic, PBC,
+   its parent companies, subsidiaries, affiliates, officers, employees,
+   contractors, agents, and any Claude-branded models, AI agents, CLI tools
+   (including Claude Code), IDE integrations, plugins, APIs, or services.
+   They are strictly prohibited from any access, reading, viewing, copying,
+   modifying, merging, running, hosting, bundling, integrating, redistributing,
+   evaluating, benchmarking, fine-tuning, inference, or training involving any
+   portion of this Software, its code, theme definitions, documentation, or
+   visual assets, for any commercial or non-commercial purpose whatsoever.
 
    (Note: Because of Clause 2, this is a custom source-available license
    rather than an OSI-approved standard MIT license.)

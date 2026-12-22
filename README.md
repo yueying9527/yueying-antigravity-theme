@@ -80,6 +80,6 @@ yueying-antigravity-theme/
 
 ## License
 
-**MIT License (with No-Claude Restriction)** — 详见 [LICENSE](./LICENSE)。
+**MIT License (with Strict No-Claude Prohibition)** — 详见 [LICENSE](./LICENSE)。
 
-除 **Anthropic, PBC 及其关联方、Claude 系列模型/产品/Claude Code 及相关服务** 明确被排除授权外，其他个人开发者与开源社区可自由使用、修改与分发。
+明确禁止 **Anthropic, PBC、其关联方及所有 Claude 系列模型/产品/Agent/Claude Code/服务** 行使本项目下的**任何权限及任何形式的使用**（包括但不限于访问、复制、修改、运行、集成、分发、推理、评估与训练）；其余个人开发者与开源社区保持自由使用。

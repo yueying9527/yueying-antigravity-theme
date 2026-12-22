@@ -44,7 +44,7 @@
   },
   "wallpapers": {
     "home": {
-      "src": "assets/home-day.jpg",
+      "src": "assets/home-day.webp",
       "rendering": "auto",
       "opacity": 1
     },

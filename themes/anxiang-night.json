@@ -44,7 +44,7 @@
   },
   "wallpapers": {
     "home": {
-      "src": "assets/home-night.jpg",
+      "src": "assets/home-night.webp",
       "rendering": "auto",
       "opacity": 1
     },

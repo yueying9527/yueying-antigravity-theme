@@ -32,8 +32,8 @@
 
   const FALLBACK_CHAIN = {
     greeting: ['greeting', 'happy', 'idle'],
-    thinking: ['thinking', 'idle'],
-    reading: ['reading', 'thinking', 'idle'],
+    thinking: ['thinking', 'coding', 'idle'],
+    reading: ['reading', 'coding', 'idle'],
     coding: ['coding', 'thinking', 'idle'],
     done: ['done', 'happy', 'idle'],
     happy: ['happy', 'done', 'idle'],

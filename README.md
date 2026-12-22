@@ -75,8 +75,8 @@ yueying-antigravity-theme/
 
 ## 当前版本说明
 
-- `v1.2.0` 已完整打通官方 `themes/` + `hooks.json` + `sidecars/pet/` 轻量框架、日夜双性格切换与 `art/day/` / `art/night/` 分目录热加载。
-- 当前仓库内 `assets/home-*.jpg` 与 `sidecars/pet/art/idle.png` / `happy.png` 为过渡原画；完整 **真 4K（3840×2160）猫耳异色瞳古风双子娘日夜卷首** 与 **1024px 日夜双格多姿态立绘** 将按 [docs/ART-SPEC.md](docs/ART-SPEC.md) 规范重绘后直接热替换更新。
+- `v1.3.0` 已完整实装 **真 4K（3840×2160）日/夜宋韵猫娘卷首 WebP**（经 RealESRGAN_x4plus_anime_6B 超分，4K 屏清晰不糊且体积 < 500 KB）与 **8 张 1024×1024 透明抠图日夜双性格 Q 版立绘**（`art/day/` 疏影明朗 × 4 + `art/night/` 暗香温婉 × 4，全套像素级对齐并经深青黛底图零白边质检）。
+- 完整设计口径、色彩对照与二次创作自制工具（`tools/colab_song_catgirl_4k.ipynb`）详见 [docs/ART-SPEC.md](docs/ART-SPEC.md)。
 
 ## License
 

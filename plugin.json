@@ -1,7 +1,7 @@
 {
   "name": "yueying-folio-theme",
   "displayName": "月影 · 册页",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "logo": "assets/logo.svg",
   "description": "基于《月影 · 册页》宋韵 UI 设计体系的 Google Antigravity 官方轻量主题与日夜双性格古风双子猫娘桌宠插件（疏影·日明朗 / 暗香·夜温婉 + 官方 Hooks 状态联动）。",
   "license": "SEE LICENSE IN LICENSE",

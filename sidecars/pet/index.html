@@ -165,8 +165,7 @@ canvas#fx {
   margin-bottom: auto;
   border-radius: 8px;
   border: 1px solid var(--pet-line);
-  background: color-mix(in srgb, var(--pet-paper) 86%, transparent);
-  backdrop-filter: blur(8px);
+  background: color-mix(in srgb, var(--pet-paper) 94%, transparent);
   font-size: 12.5px;
   line-height: 1.6;
   text-align: center;
@@ -195,16 +194,15 @@ canvas#fx {
   height: 192px;
   border-radius: 50%;
   border: 1px dashed color-mix(in srgb, var(--pet-mark) 36%, transparent);
-  opacity: 0.35;
+  opacity: 0.28;
   pointer-events: none;
   transition: opacity 0.4s ease;
-  animation: spin var(--orbit-dur) linear infinite;
 }
 .pet-wrap[data-mood="coding"] .orbit,
 .pet-wrap[data-mood="reading"] .orbit,
 .pet-wrap[data-mood="thinking"] .orbit {
   opacity: 0.85;
-  animation-duration: 9s;
+  animation: spin 10s linear infinite;
 }
 @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
@@ -239,7 +237,6 @@ canvas#fx {
   height: 100%;
   object-fit: contain;
   pointer-events: none;
-  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.16));
 }
 .pet-rig [hidden] { display: none; }
 
@@ -367,6 +364,48 @@ button.act.on {
 }
 .foot button:hover { color: var(--pet-mark); }
 
+.foot-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.sleep-card {
+  display: none;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  border: 1px dashed var(--pet-line);
+  border-radius: 10px;
+  background: var(--pet-card);
+  padding: 24px 16px;
+}
+.sleep-card p {
+  margin: 0;
+  color: var(--pet-soft);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+html.pet-off .stage,
+html.pet-off .controls,
+html.pet-off .badge,
+html.pet-off #taskNote,
+html.pet-off #btnPower { display: none; }
+html.pet-off .sleep-card { display: flex; }
+
+html.paused .pet-rig,
+html.paused .shadow,
+html.paused .orbit,
+html.paused .badge.busy i,
+html.pet-off .pet-rig,
+html.pet-off .shadow,
+html.pet-off .orbit,
+html.pet-off .badge.busy i { animation: none !important; }
+
 @media (prefers-reduced-motion: reduce) {
   .pet-rig, .shadow, .orbit, .badge.busy i { animation: none !important; }
 }
@@ -422,9 +461,17 @@ button.act.on {
     <button class="act" id="btnFocus" type="button">一炷香</button>
   </section>
 
+  <section class="sleep-card" id="sleepOverlay" aria-label="桌宠休眠中">
+    <p>桌宠已单独关闭（主题与配色继续生效，零后台渲染与 Hooks 写入）。</p>
+    <button class="act on" id="btnWake" type="button" style="padding: 6px 18px;">唤醒桌宠</button>
+  </section>
+
   <footer class="foot">
     <span id="taskNote">官方 Hooks 联动中 · 点她可互动</span>
-    <button id="btnTheme" type="button" title="切换跟随宿主 / 疏影日 / 暗香夜">主题：跟随</button>
+    <div class="foot-actions">
+      <button id="btnPower" type="button" title="单独关闭桌宠以节省性能，不影响主题">关闭桌宠</button>
+      <button id="btnTheme" type="button" title="切换跟随宿主 / 疏影日 / 暗香夜">主题：跟随</button>
+    </div>
   </footer>
 </div>
 <script src="/pet.js"></script>

@@ -75,6 +75,7 @@ yueying-antigravity-theme/
 
 ## 当前版本说明
 
+- `v1.3.2` 新增 **零空转省电优化与桌宠独立开关**：移除全屏对话/阅读列 SVG 无限动画以消除主窗口 GPU 空耗；桌宠粒子改为按需 30fps 渲染（静置 0 FPS）、支持隐藏自动暂停与自适应降频轮询；右下角可一键「关闭桌宠 / 唤醒桌宠」，关闭后不影响主题且 Hooks 零写入。
 - `v1.3.0` 已完整实装 **真 4K（3840×2160）日/夜宋韵猫娘卷首 WebP**（经 RealESRGAN_x4plus_anime_6B 超分，4K 屏清晰不糊且体积 < 500 KB）与 **8 张 1024×1024 透明抠图日夜双性格 Q 版立绘**（`art/day/` 疏影明朗 × 4 + `art/night/` 暗香温婉 × 4，全套像素级对齐并经深青黛底图零白边质检）。
 - 完整设计口径、色彩对照与二次创作自制工具（`tools/colab_song_catgirl_4k.ipynb`）详见 [docs/ART-SPEC.md](docs/ART-SPEC.md)。
 

@@ -16,6 +16,8 @@
   const btnPose = document.getElementById('btnPose');
   const btnFocus = document.getElementById('btnFocus');
   const btnTheme = document.getElementById('btnTheme');
+  const btnPower = document.getElementById('btnPower');
+  const btnWake = document.getElementById('btnWake');
   const canvas = document.getElementById('fx');
   const ctx = canvas.getContext('2d');
 
@@ -93,11 +95,13 @@
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let artManifest = { day: {}, night: {}, shared: { idle: { kind: 'image', src: '/art/idle.png' } } };
+  let petEnabled = true;
   let currentPersona = 'night';
   let currentMood = 'idle';
   let moodLockUntil = 0;
   let lastHookUpdatedAt = 0;
   let frameTimer = null;
+  let pollTimer = null;
   let frameIdx = 0;
   let pokeStreak = 0;
   let affection = Number(localStorage.getItem('yy_pet_affection') || '1');
@@ -105,6 +109,9 @@
   let focusTimer = null;
   const themeModes = ['auto', 'day', 'night'];
   let themeIdx = 0;
+  let stageW = 240;
+  let stageH = 260;
+  let cachedMarkColor = '#f1ca91';
 
   affectionEl.textContent = `♡ ${affection}`;
 
@@ -171,11 +178,11 @@
     const p = PERSONAS[next];
     brandName.textContent = p.name;
     personaPill.textContent = p.badge;
-    applyArt(currentMood);
-    if (changed && announce) {
+    cachedMarkColor = getComputedStyle(document.documentElement).getPropertyValue('--pet-mark').trim() || (next === 'day' ? '#a33524' : '#f1ca91');
+    if (petEnabled) applyArt(currentMood);
+    if (changed && announce && petEnabled) {
       say(pick(p.lines.switchIn));
-      const rect = stage.getBoundingClientRect();
-      spawnBurst(rect.width * 0.5, rect.height * 0.45, 'star', 7);
+      spawnBurst(stageW * 0.5, stageH * 0.45, 'star', 7);
     }
   }
 
@@ -272,24 +279,41 @@
     }
   });
 
-  // Particle layer: plum petals & Gemini 4-point sparkles
+  // Particle layer: plum petals & Gemini 4-point sparkles (on-demand 30fps, 0 FPS when idle)
   const particles = [];
+  let rafId = 0;
+  let lastFrameAt = 0;
+  const MIN_FRAME_MS = 33;
+
   function resizeCanvas() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const rect = stage.getBoundingClientRect();
-    canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-    canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+    if (rect.width > 0 && rect.height > 0) {
+      stageW = rect.width;
+      stageH = rect.height;
+    }
+    canvas.width = Math.max(1, Math.floor(stageW * dpr));
+    canvas.height = Math.max(1, Math.floor(stageH * dpr));
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
   resizeCanvas();
   window.addEventListener('resize', resizeCanvas);
 
-  function markColor() {
-    return getComputedStyle(document.documentElement).getPropertyValue('--pet-mark').trim() || '#f1ca91';
+  function stopAnimating() {
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+  }
+
+  function ensureAnimating() {
+    if (reducedMotion || document.hidden || !petEnabled || particles.length === 0 || rafId) return;
+    lastFrameAt = 0;
+    rafId = requestAnimationFrame(animate);
   }
 
   function spawnBurst(x, y, kind = 'star', count = 8) {
-    if (reducedMotion) return;
+    if (reducedMotion || document.hidden || !petEnabled) return;
     for (let i = 0; i < count; i++) {
       const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
       const sp = 0.8 + Math.random() * 1.9;
@@ -303,26 +327,10 @@
         rot: Math.random() * Math.PI * 2,
         vrot: (Math.random() - 0.5) * 0.08,
         life: 1,
-        decay: 0.014 + Math.random() * 0.012,
+        decay: 0.018 + Math.random() * 0.014,
       });
     }
-  }
-
-  function spawnAmbientPetal() {
-    if (reducedMotion || particles.length > 26) return;
-    const rect = stage.getBoundingClientRect();
-    particles.push({
-      kind: currentPersona === 'night' && Math.random() < 0.38 ? 'star' : 'petal',
-      x: Math.random() * rect.width,
-      y: -10,
-      vx: -0.26 + Math.random() * 0.52,
-      vy: 0.42 + Math.random() * 0.42,
-      size: 4.5 + Math.random() * 2.5,
-      rot: Math.random() * Math.PI * 2,
-      vrot: (Math.random() - 0.5) * 0.03,
-      life: 1,
-      decay: 0.0024,
-    });
+    ensureAnimating();
   }
 
   function drawStar(x, y, r, color, alpha) {
@@ -354,13 +362,16 @@
     ctx.restore();
   }
 
-  let tick = 0;
-  function animate() {
-    const rect = stage.getBoundingClientRect();
-    ctx.clearRect(0, 0, rect.width, rect.height);
-    tick += 1;
-    if (tick % (currentPersona === 'day' ? 82 : 112) === 0) spawnAmbientPetal();
-    const starCol = markColor();
+  function animate(now) {
+    rafId = 0;
+    if (document.hidden || !petEnabled) return;
+    if (lastFrameAt && now - lastFrameAt < MIN_FRAME_MS) {
+      rafId = requestAnimationFrame(animate);
+      return;
+    }
+    lastFrameAt = now;
+    ctx.clearRect(0, 0, stageW, stageH);
+    const starCol = cachedMarkColor;
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
       p.x += p.vx;
@@ -368,16 +379,19 @@
       p.rot += p.vrot;
       p.life -= p.decay;
       if (p.kind === 'star' && p.vy < 1.2) p.vy += 0.015;
-      if (p.life <= 0 || p.y > rect.height + 20) {
+      if (p.life <= 0 || p.y > stageH + 20) {
         particles.splice(i, 1);
         continue;
       }
       if (p.kind === 'petal') drawPetal(p);
       else drawStar(p.x, p.y, p.size, starCol, p.life);
     }
-    requestAnimationFrame(animate);
+    if (particles.length > 0) {
+      rafId = requestAnimationFrame(animate);
+    } else {
+      ctx.clearRect(0, 0, stageW, stageH);
+    }
   }
-  if (!reducedMotion) requestAnimationFrame(animate);
 
   // Interactive gestures
   function doPat(cx, cy) {
@@ -510,17 +524,89 @@
     syncPersona(true);
   };
 
+  async function callApi(path, method = 'GET', payload = undefined) {
+    if (window.sidecar && typeof window.sidecar.api === 'function') {
+      return await window.sidecar.api(path, payload || {}, method);
+    }
+    const opts = { method, cache: 'no-store' };
+    if (method === 'POST' && payload !== undefined) {
+      opts.headers = { 'Content-Type': 'application/json' };
+      opts.body = JSON.stringify(payload);
+    }
+    const res = await fetch(path, opts);
+    return res.ok ? await res.json() : null;
+  }
+
+  function schedulePoll(delayMs) {
+    if (pollTimer) {
+      clearTimeout(pollTimer);
+      pollTimer = null;
+    }
+    if (!petEnabled || document.hidden) return;
+    pollTimer = setTimeout(pollStatus, delayMs);
+  }
+
+  function setPetEnabledUI(enabled) {
+    petEnabled = enabled;
+    document.documentElement.classList.toggle('pet-off', !enabled);
+    if (!enabled) {
+      if (pollTimer) {
+        clearTimeout(pollTimer);
+        pollTimer = null;
+      }
+      if (frameTimer) {
+        clearInterval(frameTimer);
+        frameTimer = null;
+      }
+      stopAnimating();
+      particles.length = 0;
+      ctx.clearRect(0, 0, stageW, stageH);
+      petVideo.pause();
+    } else {
+      resizeCanvas();
+      applyArt(currentMood);
+      ensureAnimating();
+    }
+  }
+
+  async function togglePet(enabled) {
+    try {
+      const res = await callApi('/api/toggle', 'POST', { enabled });
+      const next = typeof res?.enabled === 'boolean' ? res.enabled : enabled;
+      setPetEnabledUI(next);
+      if (next) {
+        await loadArtManifest();
+        await pollStatus();
+      }
+    } catch {
+      setPetEnabledUI(enabled);
+    }
+  }
+
+  async function loadArtManifest() {
+    try {
+      const art = await callApi('/api/art', 'GET');
+      if (art && typeof art === 'object') {
+        artManifest = art;
+        if (petEnabled) applyArt(currentMood);
+      }
+    } catch {}
+  }
+
   // Poll official hook-written state via sidecar /api/status
   async function pollStatus() {
+    let nextDelay = 4500;
     try {
-      let data = null;
-      if (window.sidecar && typeof window.sidecar.api === 'function') {
-        data = await window.sidecar.api('/api/status', {}, 'GET');
-      } else {
-        const res = await fetch('/api/status', { cache: 'no-store' });
-        if (res.ok) data = await res.json();
+      const data = await callApi('/api/status', 'GET');
+      if (!data) {
+        schedulePoll(nextDelay);
+        return;
       }
-      if (!data) return;
+      if (data.enabled === false) {
+        setPetEnabledUI(false);
+        return;
+      }
+      if (!petEnabled) setPetEnabledUI(true);
       if (data.art && typeof data.art === 'object') {
         artManifest = data.art;
       }
@@ -528,6 +614,7 @@
       const hookMood = String(data.mood || 'idle');
       const updatedAt = Number(data.updatedAt || 0);
       const isActive = ['thinking', 'reading', 'coding'].includes(hookMood);
+      nextDelay = isActive ? 1800 : 4500;
       statusBadge.classList.toggle('busy', isActive);
       statusText.textContent = data.label || (isActive ? '推演中' : '赏梅静候');
 
@@ -547,8 +634,7 @@
           const lines = personaLines();
           if (hookMood === 'done') {
             say(pick(lines.done));
-            const rect = stage.getBoundingClientRect();
-            spawnBurst(rect.width * 0.5, rect.height * 0.45, 'star', 10);
+            spawnBurst(stageW * 0.5, stageH * 0.45, 'star', 10);
           } else if (lines[hookMood]) {
             say(pick(lines[hookMood]));
           }
@@ -557,10 +643,30 @@
     } catch {
       // Remain gracefully in companion mode
     }
+    schedulePoll(nextDelay);
   }
+
+  document.addEventListener('visibilitychange', () => {
+    const hidden = document.hidden;
+    document.documentElement.classList.toggle('paused', hidden);
+    if (hidden) {
+      stopAnimating();
+      if (pollTimer) {
+        clearTimeout(pollTimer);
+        pollTimer = null;
+      }
+      petVideo.pause();
+    } else if (petEnabled) {
+      if (!petVideo.hidden && petVideo.src) petVideo.play().catch(() => {});
+      ensureAnimating();
+      pollStatus();
+    }
+  });
+
+  if (btnPower) btnPower.onclick = () => togglePet(false);
+  if (btnWake) btnWake.onclick = () => togglePet(true);
 
   syncPersona(false);
   say(timeGreeting());
-  pollStatus();
-  setInterval(pollStatus, 1800);
+  loadArtManifest().then(() => pollStatus());
 })();

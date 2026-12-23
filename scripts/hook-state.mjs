@@ -4,7 +4,7 @@
  * Strictly read-only observation: maps hook events to pet moods and writes
  * an atomic JSON state file inside plugin data dir, always exiting 0 with `{}`.
  */
-import { mkdirSync, renameSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, renameSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
@@ -12,7 +12,16 @@ function stateFilePath() {
   const base =
     process.env.PLUGIN_DATA ||
     join(homedir(), '.gemini', 'antigravity', 'plugin_data', 'yueying-folio-theme');
-  return { dir: base, file: join(base, 'pet-state.json') };
+  return {
+    dir: base,
+    file: join(base, 'pet-state.json'),
+    disabledFlag: join(base, 'pet-disabled'),
+  };
+}
+
+if (existsSync(stateFilePath().disabledFlag)) {
+  process.stdout.write('{}\n');
+  process.exit(0);
 }
 
 function classifyTool(toolName = '') {

@@ -51,7 +51,7 @@ git clone https://github.com/yueying9527/yueying-antigravity-theme.git "$env:USE
 
 ```text
 yueying-antigravity-theme/
-├── LICENSE                   # MIT License (with No-Claude Restriction)
+├── LICENSE                   # MIT + NO CLAUDE License (MITNC-1.0)
 ├── plugin.json               # 插件清单（name: yueying-folio-theme）
 ├── hooks.json                # Antigravity 官方 6 生命周期状态追踪配置
 ├── scripts/
@@ -80,6 +80,6 @@ yueying-antigravity-theme/
 
 ## License
 
-**MIT License (with Strict No-Claude Prohibition)** — 详见 [LICENSE](./LICENSE)。
+**MIT + NO CLAUDE License (MITNC-1.0)**（`SPDX-License-Identifier: LicenseRef-MITNC-1.0`）— 详见 [LICENSE](./LICENSE)。
 
-明确禁止 **Anthropic, PBC、其关联方及所有 Claude 系列模型/产品/Agent/Claude Code/服务** 行使本项目下的**任何权限及任何形式的使用**（包括但不限于访问、复制、修改、运行、集成、分发、推理、评估与训练）；其余个人开发者与开源社区保持自由使用。
+明确排除 **Anthropic, PBC、其关联方及所有 Claude 系列模型/产品/爬虫与训练管线**（包括 Claude、Claude Code、ClaudeBot 等），并依据欧盟 DSM 指令保留文本与数据挖掘（TDM）权利；同时依第 2(c) 条对独立个人开发者与开源社区保持 MIT 级自由使用。
